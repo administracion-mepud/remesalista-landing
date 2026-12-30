@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu primera remesa SEPA paso a paso — RemesaLista</title>
+<meta name="description" content="Cómo cobrar por domiciliación (pain.008, cuaderno 19) y pagar proveedores en remesa (pain.001, cuaderno 34): mandatos, identificador de acreedor, plazos y errores que devuelven remesas.">
+<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:auto;padding:24px 18px 60px;line-height:1.65;color:#10222e}h1{line-height:1.2}a{color:#0b6e52}table{border-collapse:collapse;width:100%}th,td{border:1px solid #dde6ea;padding:8px;text-align:left}.warn{background:#fff6e5;border:1px solid #f0dcb0;border-radius:12px;padding:14px}</style></head><body>
+<p><a href="index.html">← RemesaLista</a></p>
+<h1>Tu primera remesa SEPA, paso a paso</h1>
+<p>Si cada mes tecleas transferencias una a una o persigues cuotas por Bizum, la remesa es el atajo profesional: un solo fichero XML que subes a tu banca de empresas y el banco ejecuta todos los cobros o pagos.</p>
+<h2>Cobrar: domiciliación pain.008 (cuaderno 19)</h2>
+<ol>
+<li><b>Date de alta como acreedor</b> en tu banco. Te darán tu <b>identificador de acreedor SEPA</b>, límite de remesa y comisiones por recibo y por devolución.</li>
+<li><b>Recoge el mandato firmado</b> de cada cliente: autorización con su IBAN, referencia única de mandato y fecha de firma. Guárdalo; es tu prueba si hay reclamación.</li>
+<li><b>Elige esquema:</b> CORE (19.14) para particulares y empresas; B2B (19.44) solo empresas/autónomos profesionales que confirman el mandato a su banco.</li>
+<li><b>Genera el fichero</b> con importe, concepto, mandato y fecha de cobro por recibo. Respeta el plazo de presentación que te marque tu entidad (varía según esquema y si es primer adeudo).</li>
+<li><b>Súbelo</b> en banca online → remesas/ficheros SEPA, antes de la hora de corte, y guarda el justificante.</li>
+</ol>
+<h2>Pagar: transferencias en remesa pain.001 (cuaderno 34)</h2>
+<p>Sin mandatos ni alta especial: agrupas pagos a proveedores o nóminas con IBAN e importe, generas el pain.001 y lo subes. Ideal para el día de pagos semanal: revisas una lista, firmas una vez.</p>
+<h2>Errores que devuelven remesas (y cómo evitarlos)</h2>
+<table><tr><th>Error</th><th>Consecuencia</th><th>Prevención</th></tr>
+<tr><td>IBAN con un dígito mal</td><td>Rechazo del recibo o de la remesa</td><td>Validación módulo 97 al teclear</td></tr>
+<tr><td>Mandato sin referencia o fecha</td><td>Rechazo / reclamación sin defensa</td><td>Campos obligatorios por cliente</td></tr>
+<tr><td>Mezclar CORE y B2B mal agrupados</td><td>Rechazo del fichero</td><td>Un bloque por esquema y secuencia</td></tr>
+<tr><td>Fecha pasada o fuera de plazo</td><td>No se ejecuta en fecha</td><td>Fecha validada y aviso de corte</td></tr>
+<tr><td>Acentos y eñes en nombres</td><td>Rechazo en bancos estrictos</td><td>Conversión automática a caracteres SEPA</td></tr></table>
+<p class="warn">RemesaLista genera el fichero; no mueve ni custodia dinero. Confirma siempre con tu banco formatos admitidos (pain.008.001.02 / pain.001.001.03), límites, plazos y comisiones antes de tu primera remesa real.</p>
+<p><a href="index.html#app"><b>Probar la demo gratis →</b></a></p>
+</body></html>
