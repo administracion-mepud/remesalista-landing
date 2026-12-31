@@ -26,7 +26,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;borde
 .ok{background:#e7f7f1;border:1px solid #b6e6d4;border-radius:12px;padding:14px}
 .warn{background:var(--warn);border:1px solid #f0dcb0;border-radius:12px;padding:14px}
 .kpis{display:flex;gap:22px;flex-wrap:wrap}.kpis b{font-size:24px;display:block}
-small{color:var(--mut)}footer{padding:28px 0 44px;color:var(--mut);font-size:14px}
+small{color:var(--mut)}
+footer{background:#082c46;color:#cfe0ea;padding:38px 0 30px;margin-top:10px}
+footer a{color:#7fe3c3}footer h4{color:#fff;margin:0 0 10px}footer ul{list-style:none;padding:0;margin:0}footer li{margin:6px 0}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:22px}.flogo{font-weight:800;font-size:22px;color:#fff}.flogo span{color:#35d0a5}
+.fbottom{border-top:1px solid rgba(255,255,255,.18);margin-top:24px;padding-top:16px;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr 1fr}}
 .price{font-size:30px;font-weight:800}.price small{font-size:14px}
 @media(max-width:640px){table{font-size:13px}th:nth-child(3),td:nth-child(3){display:none}}
 </style></head><body>
@@ -34,7 +39,7 @@ small{color:var(--mut)}footer{padding:28px 0 44px;color:var(--mut);font-size:14p
 <div class="logo">Remesa<span>Lista</span> ⇄</div>
 <h1>Cobra y paga en remesa. El fichero que pide tu banco, sin teclear IBANs cada mes.</h1>
 <p class="sub">Domiciliaciones a clientes (pain.008 · cuaderno 19) y pagos a proveedores y nóminas (pain.001 · cuaderno 34) en un solo sitio. Validamos IBAN, mandatos e importes <b>antes</b> de que el banco te devuelva la remesa.</p>
-<div class="pills"><span class="pill">✓ IBAN validado (módulo 97)</span><span class="pill">✓ CORE y B2B</span><span class="pill">✓ No custodiamos tu dinero</span><span class="pill">✓ Tus datos, en tu navegador</span></div>
+<div class="pills"><span class="pill">✓ IBAN validado (módulo 97)</span><span class="pill">✓ CORE y B2B</span><span class="pill">✓ No custodiamos tu dinero</span><span class="pill">✓ Tus datos, en tu navegador</span><span class="pill">✓ Multiempresa y multicuenta</span></div>
 <p style="margin-top:22px"><a class="btn" href="#app">Probar la demo gratis</a> <a class="btn sec" href="#precios">Ver precios</a></p>
 </div></header>
 
@@ -42,6 +47,7 @@ small{color:var(--mut)}footer{padding:28px 0 44px;color:var(--mut);font-size:14p
 <div class="card"><h3>💶 Cobros domiciliados</h3><p class="mut">Cuotas, alquileres, facturas recurrentes. Genera el <b>pain.008</b> con mandato, esquema CORE/B2B y secuencia FRST/RCUR por cliente. Un fichero, todos tus recibos.</p></div>
 <div class="card"><h3>🏭 Pagos a proveedores</h3><p class="mut">Junta los pagos del viernes en una remesa <b>pain.001</b> y súbela a tu banca de empresas. Nada de transferencia a transferencia copiando IBANs.</p></div>
 <div class="card"><h3>🛡️ Errores cazados antes</h3><p class="mut">IBAN con dígito mal, mandato sin fecha, importe a cero, fecha pasada: te lo señalamos línea a línea antes de generar. La devolución de remesa cuesta días; esto, segundos.</p></div>
+<div class="card"><h3>🏢 Multiempresa</h3><p class="mut">¿Llevas varias empresas o cuentas? Crea cada empresa con sus cuentas IBAN e identificador de acreedor, elige desde cuál sale o entra la remesa y genera. Ideal para gestorías y grupos.</p></div>
 <div class="card"><h3>🔒 Sin tocar tu dinero</h3><p class="mut">RemesaLista genera el fichero; lo subes tú a tu banco con tus claves. No somos entidad de pago ni vemos tus cuentas. En la demo, todo queda en tu navegador.</p></div>
 </div></div></section>
 
@@ -49,19 +55,31 @@ small{color:var(--mut)}footer{padding:28px 0 44px;color:var(--mut);font-size:14p
 <h2>Demo funcional</h2>
 <p class="mut">Datos de ejemplo inventados. Edita, añade líneas y descarga un XML real listo para revisar con tu banco.</p>
 
-<div class="card"><h3>1 · Tu empresa</h3><div class="row">
+<div class="card"><h3>1 · Empresa y cuenta</h3>
+<p class="mut">Multiempresa: guarda varias empresas, cada una con sus cuentas. Selecciona la empresa y la cuenta desde la que se cobra o se paga esta remesa. Todo queda guardado en tu navegador.</p>
+<div class="row">
+<div><label>Empresa activa</label><select id="coSelect" onchange="selectCompany(this.value)"></select></div>
+<div><label>Cuenta activa (IBAN acreedor / ordenante)</label><select id="accSelect" onchange="selectAccount(this.value)"></select></div>
+</div>
+<p><button class="sec" onclick="newCompany()">＋ Nueva empresa</button> <button class="sec" onclick="newAccount()">＋ Nueva cuenta en esta empresa</button> <button class="sec" onclick="deleteCompany()">Eliminar empresa</button> <button class="sec" onclick="deleteAccount()">Eliminar cuenta</button></p>
+<div class="row">
 <div><label>Nombre / razón social</label><input id="coName"></div>
-<div><label>Tu IBAN (cobros y pagos)</label><input id="coIban" placeholder="ES00 0000 0000 0000 0000 0000"><small id="coIbanMsg"></small></div>
+<div><label>Etiqueta de la cuenta</label><input id="accLabel" placeholder="Banco principal / Nóminas / Cuotas"></div>
+<div><label>IBAN de la cuenta</label><input id="coIban" placeholder="ES00 0000 0000 0000 0000 0000"><small id="coIbanMsg"></small></div>
 <div><label>Identificador de acreedor SEPA (solo cobros)</label><input id="coCred" placeholder="ES00ZZZ00000000"><small>Te lo facilita tu banco al darte de alta como acreedor.</small></div>
 <div><label>BIC de tu banco (opcional)</label><input id="coBic" placeholder="CAIXESBBXXX"></div>
-</div></div>
+</div><p class="ok" id="activeSummary"></p></div>
 
 <div class="tabs">
 <button class="tab on" id="tabCobros" onclick="setType('cobros')">💶 Remesa de cobros (pain.008)</button>
 <button class="tab" id="tabPagos" onclick="setType('pagos')">🏭 Remesa de pagos (pain.001)</button>
 </div>
 
-<div class="card"><h3>2 · Añadir línea</h3><div class="row">
+<div class="card"><h3>2 · Añadir línea</h3>
+<div class="row"><div><label id="lblSaved">Cliente guardado</label><select id="savedSelect" onchange="useSaved(this.value)"><option value="">— Elegir guardado —</option></select></div>
+<div><label>&nbsp;</label><p style="margin:0"><button class="sec" onclick="deleteSaved()">Eliminar guardado</button></p></div></div>
+<p class="mut"><label style="display:inline"><input type="checkbox" id="saveContact" checked style="width:auto"> Guardar este cliente/proveedor con su IBAN y mandato para la próxima remesa</label></p>
+<div class="row">
 <div><label id="lblName">Cliente</label><input id="lnName" placeholder="Nombre"></div>
 <div><label>IBAN</label><input id="lnIban" placeholder="ES00..."><small id="lnIbanMsg"></small></div>
 <div><label>Importe €</label><input id="lnAmount" type="number" step="0.01" min="0" placeholder="0,00"></div>
@@ -91,8 +109,8 @@ small{color:var(--mut)}footer{padding:28px 0 44px;color:var(--mut);font-size:14p
 
 <section id="precios"><div class="wrap"><h2>Precios</h2><div class="grid">
 <div class="card"><h3>Gratis</h3><p class="price">0 €</p><p class="mut">Demo completa en tu navegador: 1 remesa al mes, hasta 10 líneas, validación IBAN y XML.</p><a class="btn sec" href="#app">Usar la demo</a></div>
-<div class="card"><h3>Pyme</h3><p class="price">9 €<small>/mes</small></p><p class="mut">Remesas ilimitadas, clientes y proveedores guardados, historial, importación Excel y recordatorios de vencimiento.</p><a class="btn" href="{{GUMROAD_PYME}}">Contratar Pyme</a></div>
-<div class="card"><h3>Empresa</h3><p class="price">19 €<small>/mes</small></p><p class="mut">Varias cuentas y empresas, varios usuarios, CORE + B2B, exportación para tu gestoría y soporte prioritario.</p><a class="btn" href="{{GUMROAD_EMPRESA}}">Contratar Empresa</a></div>
+<div class="card"><h3>Pyme</h3><p class="price">9 €<small>/mes</small></p><p class="mut">Remesas ilimitadas, clientes y proveedores guardados, historial, importación Excel y recordatorios de vencimiento.</p><a class="btn" href="https://mepudadmin.gumroad.com/l/remesalista-pyme">Contratar Pyme</a></div>
+<div class="card"><h3>Empresa</h3><p class="price">19 €<small>/mes</small></p><p class="mut">Multiempresa y multicuenta (ya en la demo), varios usuarios, CORE + B2B, exportación para tu gestoría y soporte prioritario.</p><a class="btn" href="mailto:administracion.mepud@gmail.com?subject=RemesaLista%20Empresa">Contratar Empresa</a></div>
 </div><p class="mut">Sin permanencia. Pago y factura/recibo vía Gumroad. Al contratar, escribe a administracion.mepud@gmail.com y activamos tu cuenta.</p></div></section>
 
 <section><div class="wrap"><h2>Preguntas rápidas</h2>
@@ -101,7 +119,12 @@ small{color:var(--mut)}footer{padding:28px 0 44px;color:var(--mut);font-size:14p
 <p><b>¿CORE o B2B?</b><br><span class="mut">CORE sirve para particulares y empresas. B2B solo entre empresas/autónomos profesionales, sin reembolso incondicional de 8 semanas, y el cliente debe confirmar el mandato a su banco.</span></p>
 <p><b>¿Y si un IBAN está mal?</b><br><span class="mut">Lo detectamos al teclearlo y bloqueamos la descarga hasta corregirlo. También avisamos de mandatos incompletos e importes a cero.</span></p></div>
 </div></section>
-<footer><div class="wrap">RemesaLista · Herramienta de generación de ficheros SEPA. No es una entidad de pago ni de dinero electrónico; no custodia fondos ni ejecuta operaciones. Verifica siempre formato, límites y plazos con tu banco. <a href="guia.html">Guía: tu primera remesa paso a paso</a></div></footer>
+<footer><div class="wrap"><div class="fgrid">
+<div><div class="flogo">Remesa<span>Lista</span> ⇄</div><p>Cobros y pagos SEPA en remesa para pymes, gestorías y entidades: el fichero XML que pide tu banco, sin teclear IBANs cada mes.</p><p>Contacto: <a href="mailto:administracion.mepud@gmail.com">administracion.mepud@gmail.com</a></p></div>
+<div><h4>Producto</h4><ul><li><a href="#app">Demo gratis</a></li><li><a href="#precios">Precios</a></li><li><a href="https://mepudadmin.gumroad.com/l/remesalista-pyme">Contratar Pyme 9 €/mes</a></li><li><a href="guia.html">Guía primera remesa</a></li></ul></div>
+<div><h4>Formatos</h4><ul><li>Cobros pain.008 · cuaderno 19</li><li>Pagos pain.001 · cuaderno 34</li><li>CORE y B2B</li><li>Multiempresa y multicuenta</li></ul></div>
+<div><h4>Legal</h4><ul><li>No es entidad de pago</li><li>No custodia fondos</li><li>No ejecuta operaciones</li><li>Verifica plazos y límites con tu banco</li></ul></div>
+</div><div class="fbottom"><span>© 2026 RemesaLista</span><span>Genera el fichero; lo subes tú a tu banca con tus claves. En la demo, empresas, cuentas y contactos quedan solo en tu navegador.</span></div></div></footer>
 
 <script src="sepa.js"></script>
 <script>
@@ -109,21 +132,50 @@ const $=id=>document.getElementById(id);
 let type='cobros', lines=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rl_'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('rl_'+k,JSON.stringify(v))}};
 function eur(n){return n.toLocaleString('es-ES',{style:'currency',currency:'EUR'})}
-function company(){return{name:$('coName').value,iban:$('coIban').value,creditorId:$('coCred').value,bic:$('coBic').value}}
+let companies=[],activeCo=0,activeAcc=0,contacts=[];
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function curCo(){return companies[activeCo]} function curAcc(){return curCo()&&curCo().accounts[activeAcc]}
+function company(){const c=curCo()||{},a=curAcc()||{};return{name:c.name||'',iban:a.iban||'',creditorId:a.creditorId||'',bic:a.bic||''}}
 function batch(){return{type,company:company(),date:$('batchDate').value,lines}}
 function setType(t){type=t;$('tabCobros').classList.toggle('on',t==='cobros');$('tabPagos').classList.toggle('on',t==='pagos');
  $('mandateRow').style.display=t==='cobros'?'grid':'none';$('lblName').textContent=t==='cobros'?'Cliente':'Proveedor / empleado';
- $('lblDate').textContent=t==='cobros'?'Fecha de cobro':'Fecha de pago';render()}
+ $('lblDate').textContent=t==='cobros'?'Fecha de cobro':'Fecha de pago';renderSaved();render()}
 function ibanMsg(input,msg){const v=input.value.trim();msg.textContent=!v?'':(RemesaSEPA.validIban(v)?'✓ IBAN válido':'✗ IBAN no válido');msg.style.color=RemesaSEPA.validIban(v)?'#0e9f7a':'#c0392b'}
-$('coIban').oninput=()=>{ibanMsg($('coIban'),$('coIbanMsg'));save()};
+$('coIban').oninput=()=>{ibanMsg($('coIban'),$('coIbanMsg'));syncFromInputs()};
 $('lnIban').oninput=()=>ibanMsg($('lnIban'),$('lnIbanMsg'));
-['coName','coCred','coBic'].forEach(id=>$(id).oninput=save);
-function save(){store.set('company',company())}
+['coName','coCred','coBic','accLabel'].forEach(id=>$(id).oninput=syncFromInputs);
+function save(){store.set('companies',companies);store.set('activeCo',activeCo);store.set('activeAcc',activeAcc);store.set('contacts',contacts)}
+function syncFromInputs(){const c=curCo(),a=curAcc();if(!c||!a)return;c.name=$('coName').value;a.label=$('accLabel').value;a.iban=$('coIban').value;a.creditorId=$('coCred').value;a.bic=$('coBic').value;save();renderSelectors(false)}
+function renderSelectors(fill=true){
+ $('coSelect').innerHTML=companies.map((c,i)=>`<option value="${i}" ${i===activeCo?'selected':''}>${c.name||'Empresa '+(i+1)} (${c.accounts.length} cuenta${c.accounts.length!==1?'s':''})</option>`).join('');
+ const c=curCo();$('accSelect').innerHTML=(c?c.accounts:[]).map((a,i)=>`<option value="${i}" ${i===activeAcc?'selected':''}>${a.label||'Cuenta '+(i+1)} · ${RemesaSEPA.formatIban(a.iban||'')}</option>`).join('');
+ if(fill&&c){const a=curAcc()||{};$('coName').value=c.name||'';$('accLabel').value=a.label||'';$('coIban').value=a.iban||'';$('coCred').value=a.creditorId||'';$('coBic').value=a.bic||'';ibanMsg($('coIban'),$('coIbanMsg'))}
+ const a=curAcc()||{};$('activeSummary').textContent=c?`Remesa desde: ${c.name||'—'} · ${a.label||'Cuenta'} · ${RemesaSEPA.formatIban(a.iban||'')}`:'';
+ renderSaved();
+}
+function selectCompany(i){activeCo=+i;activeAcc=0;save();renderSelectors();render()}
+function selectAccount(i){activeAcc=+i;save();renderSelectors();render()}
+function newCompany(){companies.push({id:uid(),name:'Nueva empresa SL',accounts:[{id:uid(),label:'Cuenta principal',iban:'',creditorId:'',bic:''}]});activeCo=companies.length-1;activeAcc=0;save();renderSelectors();render()}
+function newAccount(){curCo().accounts.push({id:uid(),label:'Nueva cuenta',iban:'',creditorId:'',bic:''});activeAcc=curCo().accounts.length-1;save();renderSelectors();render()}
+function deleteCompany(){if(companies.length<=1)return alert('Debe quedar al menos una empresa.');companies.splice(activeCo,1);activeCo=0;activeAcc=0;save();renderSelectors();render()}
+function deleteAccount(){if(curCo().accounts.length<=1)return alert('Debe quedar al menos una cuenta.');curCo().accounts.splice(activeAcc,1);activeAcc=0;save();renderSelectors();render()}
+function renderSaved(){
+ const list=contacts.filter(c=>c.kind===type);
+ $('lblSaved').textContent=type==='cobros'?'Cliente guardado':'Proveedor / empleado guardado';
+ $('savedSelect').innerHTML='<option value="">— Elegir guardado ('+list.length+') —</option>'+list.map(c=>`<option value="${c.id}">${c.name} · ${RemesaSEPA.formatIban(c.iban)}</option>`).join('');
+}
+function useSaved(id){const c=contacts.find(x=>x.id===id);if(!c)return;$('lnName').value=c.name;$('lnIban').value=c.iban;$('lnConcept').value=c.concept||'';
+ $('lnMandate').value=c.mandateRef||'';$('lnMandateDate').value=c.mandateDate||'';if(c.scheme)$('lnScheme').value=c.scheme;if(c.sequence)$('lnSeq').value=c.sequence;ibanMsg($('lnIban'),$('lnIbanMsg'))}
+function deleteSaved(){const id=$('savedSelect').value;if(!id)return;contacts=contacts.filter(c=>c.id!==id);save();renderSaved()}
+function saveContactFromLine(l){if(!$('saveContact').checked||!l.name||!RemesaSEPA.validIban(l.iban))return;
+ const key=RemesaSEPA.cleanIban(l.iban);const ex=contacts.find(c=>c.kind===type&&RemesaSEPA.cleanIban(c.iban)===key);
+ const data={id:ex?ex.id:uid(),kind:type,name:l.name,iban:l.iban,concept:l.concept,mandateRef:l.mandateRef,mandateDate:l.mandateDate,scheme:l.scheme,sequence:l.sequence};
+ if(ex)Object.assign(ex,data);else contacts.push(data);save();renderSaved()}
 function addLine(){
  const l={name:$('lnName').value.trim(),iban:$('lnIban').value.trim(),amount:parseFloat(String($('lnAmount').value).replace(',','.'))||0,
   concept:$('lnConcept').value.trim(),mandateRef:$('lnMandate').value.trim(),mandateDate:$('lnMandateDate').value,
   scheme:$('lnScheme').value,sequence:$('lnSeq').value};
- lines.push(l);['lnName','lnIban','lnAmount','lnConcept','lnMandate'].forEach(id=>$(id).value='');$('lnIbanMsg').textContent='';render();
+ saveContactFromLine(l);lines.push(l);['lnName','lnIban','lnAmount','lnConcept','lnMandate'].forEach(id=>$(id).value='');$('lnIbanMsg').textContent='';render();
 }
 function removeLine(i){lines.splice(i,1);render()}
 function clearLines(){lines=[];render()}
@@ -165,9 +217,13 @@ function downloadCsv(){const rows=[['nombre','iban','importe','concepto','mandat
  ...lines.map(l=>[l.name,RemesaSEPA.cleanIban(l.iban),Number(l.amount).toFixed(2).replace('.',','),l.concept||'',l.mandateRef||'',l.mandateDate||''])];
  download('resumen-remesa.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')}
 (function init(){
- const c=store.get('company',{name:'Mi Pyme SL',iban:'ES91 2100 0418 4502 0005 1332',creditorId:'ES00ZZZ00000000',bic:''});
- $('coName').value=c.name||'';$('coIban').value=c.iban||'';$('coCred').value=c.creditorId||'';$('coBic').value=c.bic||'';
+ companies=store.get('companies',null);
+ if(!companies||!companies.length){const old=store.get('company',null);
+  companies=[{id:uid(),name:(old&&old.name)||'Mi Pyme SL',accounts:[{id:uid(),label:'Cuenta principal',iban:(old&&old.iban)||'ES91 2100 0418 4502 0005 1332',creditorId:(old&&old.creditorId)||'ES00ZZZ00000000',bic:(old&&old.bic)||''}]},
+   {id:uid(),name:'Segunda Empresa SL (ejemplo)',accounts:[{id:uid(),label:'Cuotas',iban:'ES76 0049 0001 5012 3456 7890',creditorId:'ES00ZZZ11111111',bic:''},{id:uid(),label:'Nóminas',iban:'ES92 2038 9876 5432 1098 7654',creditorId:'',bic:''}]}];}
+ activeCo=Math.min(store.get('activeCo',0),companies.length-1);activeAcc=Math.min(store.get('activeAcc',0),curCo().accounts.length-1);
+ contacts=store.get('contacts',[]);
  const d=new Date(Date.now()+3*864e5);$('batchDate').value=d.toISOString().slice(0,10);
- ibanMsg($('coIban'),$('coIbanMsg'));loadDemo();
+ renderSelectors();loadDemo();
 })();
 </script></body></html>
