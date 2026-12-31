@@ -1,1 +1,40 @@
-{"name":"unzip","on":{"workflow_dispatch":{},"push":{"paths":["*.zip"]}},"permissions":{"contents":"write"},"jobs":{"unzip":{"runs-on":"ubuntu-latest","steps":[{"uses":"actions/checkout@v4"},{"name":"Extract zip to root","run":"set -e\nshopt -s nullglob\nzips=(*.zip)\nif [ ${#zips[@]} -eq 0 ]; then echo no-zip; exit 0; fi\nrm -rf /tmp/unz; mkdir -p /tmp/unz\nfor z in \"${zips[@]}\"; do unzip -o \"$z\" -d /tmp/unz; rm \"$z\"; done\nfind /tmp/unz -name __MACOSX -type d -prune -exec rm -rf {} + || true\nfind /tmp/unz -name .DS_Store -delete || true\nsrc=/tmp/unz\nif [ ! -f \"$src/index.html\" ]; then found=$(find /tmp/unz -maxdepth 3 -name index.html | head -n 1); if [ -n \"$found\" ]; then src=$(dirname \"$found\"); fi; fi\necho source:$src; ls -la \"$src\"\ncp -a \"$src\"/. .\ntouch .nojekyll\ngit config user.name github-actions[bot]\ngit config user.email 41898282+github-actions[bot]@users.noreply.github.com\ngit add -A\ngit commit -m 'Extract landing zip to root' || echo nothing\ngit push\n"}]}}}
+name: unzip
+on:
+  workflow_dispatch:
+  push:
+    paths: ["*.zip"]
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip to root
+        run: |
+          set -eux
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo no-zip; exit 0; fi
+          rm -rf /tmp/unz; mkdir -p /tmp/unz
+          for z in "${zips[@]}"; do unzip -o "$z" -d /tmp/unz; rm "$z"; done
+          find /tmp/unz -name __MACOSX -type d -prune -exec rm -rf {} + || true
+          find /tmp/unz -name .DS_Store -delete || true
+          src=/tmp/unz
+          if [ ! -f "$src/index.html" ]; then
+            found=$(find /tmp/unz -maxdepth 3 -name index.html | head -n 1)
+            if [ -n "$found" ]; then src=$(dirname "$found"); fi
+          fi
+          echo "source:$src"; ls -la "$src"
+          chmod -R u+rwX,go+rX "$src"
+          cp -R "$src"/. ./
+          touch .nojekyll
+          ls -la
+          git status --short
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo nothing-to-commit; exit 0; fi
+          git commit -m "Extract landing zip to root"
+          git push
